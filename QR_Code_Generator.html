@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code للبرنامج</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        input {
+            width: 80%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        .info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .link {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 QR Code للبرنامج</h1>
+        
+        <div class="info">
+            <h3>📱 لمشاركة البرنامج مع جوال آخر</h3>
+            <p>أدخل رابط البرنامج لإنشاء QR Code</p>
+        </div>
+
+        <input type="text" id="urlInput" placeholder="http://192.168.1.6:5000" value="http://192.168.1.6:5000">
+        <br>
+        <button onclick="generateQR()">إنشاء QR Code</button>
+        
+        <div class="qr-container" id="qrContainer" style="display: none;">
+            <div id="qrcode"></div>
+        </div>
+        
+        <div class="info" id="instructions" style="display: none;">
+            <h3>📋 طريقة الاستخدام:</h3>
+            <p>1. افتح كاميرا الجوال الآخر</p>
+            <p>2. وجه الكاميرا على QR Code</p>
+            <p>3. اضغط على الرابط الذي يظهر</p>
+            <p>4. سجل دخول: admin / admin123</p>
+        </div>
+
+        <div class="info">
+            <h3>🔑 بيانات الدخول:</h3>
+            <div class="link">
+                👤 اسم المستخدم: admin<br>
+                🔒 كلمة المرور: admin123
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        function generateQR() {
+            const url = document.getElementById('urlInput').value;
+            const qrContainer = document.getElementById('qrContainer');
+            const instructions = document.getElementById('instructions');
+            
+            // مسح QR Code السابق
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // إنشاء QR Code جديد
+            QRCode.toCanvas(document.getElementById('qrcode'), url, {
+                width: 256,
+                height: 256,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                margin: 2
+            }, function (error) {
+                if (error) {
+                    alert('خطأ في إنشاء QR Code: ' + error);
+                } else {
+                    qrContainer.style.display = 'block';
+                    instructions.style.display = 'block';
+                }
+            });
+        }
+
+        // إنشاء QR Code تلقائياً عند تحميل الصفحة
+        window.onload = function() {
+            generateQR();
+        };
+    </script>
+</body>
+</html>

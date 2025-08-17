@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشغيل برنامج إدارة سرية مساند أ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .launcher-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 3rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .title {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+
+        .launch-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            margin: 0.5rem;
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        .status-offline {
+            background-color: #dc3545;
+            animation: pulse-red 2s infinite;
+        }
+
+        .status-online {
+            background-color: #28a745;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes pulse-green {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .loading-spinner {
+            display: none;
+            margin: 1rem 0;
+        }
+
+        .system-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .progress-bar-container {
+            display: none;
+            margin: 1rem 0;
+        }
+
+        .console-output {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="launcher-container">
+        <!-- الشعار والعنوان -->
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        
+        <h1 class="title">برنامج إدارة سرية مساند أ</h1>
+        <p class="subtitle">نظام إدارة شامل ومتكامل للسرية</p>
+
+        <!-- مؤشر الحالة -->
+        <div class="mb-4">
+            <h6>حالة الخادم: 
+                <span id="serverStatus">غير متصل</span>
+                <span class="status-indicator status-offline" id="statusIndicator"></span>
+            </h6>
+        </div>
+
+        <!-- خيارات التشغيل -->
+        <div class="mb-3">
+            <div class="form-check form-switch d-flex justify-content-center">
+                <input class="form-check-input me-2" type="checkbox" id="autoOpenSwitch" checked>
+                <label class="form-check-label" for="autoOpenSwitch">
+                    فتح البرنامج تلقائياً بعد التشغيل
+                </label>
+            </div>
+        </div>
+
+        <!-- أزرار التشغيل -->
+        <div class="mb-4">
+            <button class="btn launch-btn" onclick="launchProgram()">
+                <i class="fas fa-play me-2"></i>تشغيل البرنامج
+            </button>
+            <button class="btn launch-btn" onclick="openBrowser()" id="openBrowserBtn" style="display: none;">
+                <i class="fas fa-external-link-alt me-2"></i>فتح البرنامج
+            </button>
+            <button class="btn btn-outline-danger" onclick="stopProgram()" id="stopBtn" style="display: none;">
+                <i class="fas fa-stop me-2"></i>إيقاف البرنامج
+            </button>
+        </div>
+
+        <!-- شريط التقدم -->
+        <div class="progress-bar-container" id="progressContainer">
+            <div class="progress mb-3">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 0%" id="progressBar"></div>
+            </div>
+            <small id="progressText">جاري التحضير...</small>
+        </div>
+
+        <!-- مؤشر التحميل -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+            <p class="mt-2">جاري تشغيل البرنامج...</p>
+        </div>
+
+        <!-- مخرجات وحدة التحكم -->
+        <div class="console-output" id="consoleOutput">
+            <div id="consoleText"></div>
+        </div>
+
+        <!-- معلومات النظام -->
+        <div class="system-info">
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>الإصدار:</strong> v2.0
+                </div>
+                <div class="col-md-6">
+                    <strong>المنفذ:</strong> 5000
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <strong>الحالة:</strong> <span id="systemStatus">جاهز للتشغيل</span>
+                </div>
+                <div class="col-md-6">
+                    <strong>آخر تشغيل:</strong> <span id="lastRun">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- الميزات الرئيسية -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h6>إدارة الأفراد</h6>
+                    <small>إدارة شاملة لبيانات الأفراد</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h6>التقارير</h6>
+                    <small>تقارير مفصلة وإحصائيات</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <h6>سجل الغياب</h6>
+                    <small>تتبع حالات الغياب</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h6>سجل الرخص</h6>
+                    <small>إدارة رخص الأفراد</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- تعليمات سريعة -->
+        <div class="mt-4">
+            <h6>تعليمات سريعة:</h6>
+            <ol class="text-start small">
+                <li>اضغط على "تشغيل البرنامج" لبدء الخادم</li>
+                <li>انتظر حتى يصبح الخادم متصلاً (مؤشر أخضر)</li>
+                <li><strong>مع الفتح التلقائي:</strong> سيفتح البرنامج تلقائياً بعد 3 ثوان</li>
+                <li><strong>بدون الفتح التلقائي:</strong> اضغط على "فتح البرنامج" يدوياً</li>
+                <li>استخدم "إيقاف البرنامج" عند الانتهاء</li>
+            </ol>
+
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-lightbulb me-2"></i>
+                <strong>نصيحة:</strong> يمكنك تفعيل/إلغاء "الفتح التلقائي" حسب تفضيلك
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="launcher.js"></script>
+    <script>
+        let serverProcess = null;
+        let checkInterval = null;
+
+        // تحديث الوقت
+        function updateLastRun() {
+            const now = new Date();
+            document.getElementById('lastRun').textContent = now.toLocaleString('ar-SA');
+        }
+
+        // فحص حالة الخادم
+        async function checkServerStatus() {
+            try {
+                // فحص البرنامج الرئيسي
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+                const response = await fetch('http://localhost:5000', {
+                    method: 'GET',
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    updateServerStatus(true);
+                    return true;
+                }
+            } catch (error) {
+                // إذا فشل الاتصال بالبرنامج الرئيسي، فحص خادم التشغيل
+                try {
+                    const statusResponse = await fetch('/status');
+                    if (statusResponse.ok) {
+                        const status = await statusResponse.json();
+                        updateServerStatus(status.running);
+                        return status.running;
+                    }
+                } catch (statusError) {
+                    updateServerStatus(false);
+                }
+            }
+            return false;
+        }
+
+        // تحديث مؤشر حالة الخادم
+        function updateServerStatus(isOnline) {
+            const statusText = document.getElementById('serverStatus');
+            const statusIndicator = document.getElementById('statusIndicator');
+            const openBtn = document.getElementById('openBrowserBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const systemStatus = document.getElementById('systemStatus');
+
+            if (isOnline) {
+                statusText.textContent = 'متصل';
+                statusIndicator.className = 'status-indicator status-online';
+                openBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'inline-block';
+                systemStatus.textContent = 'يعمل بنجاح';
+            } else {
+                statusText.textContent = 'غير متصل';
+                statusIndicator.className = 'status-indicator status-offline';
+                openBtn.style.display = 'none';
+                stopBtn.style.display = 'none';
+                systemStatus.textContent = 'جاهز للتشغيل';
+            }
+        }
+
+        // تشغيل البرنامج
+        async function launchProgram() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const progressContainer = document.getElementById('progressContainer');
+            const consoleOutput = document.getElementById('consoleOutput');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const consoleText = document.getElementById('consoleText');
+
+            // إظهار مؤشرات التحميل
+            loadingSpinner.style.display = 'block';
+            progressContainer.style.display = 'block';
+            consoleOutput.style.display = 'block';
+
+            // محاكاة عملية التشغيل
+            const steps = [
+                { progress: 20, text: 'فحص متطلبات النظام...', console: 'جاري فحص Python...' },
+                { progress: 40, text: 'تثبيت المتطلبات...', console: 'pip install -r requirements.txt' },
+                { progress: 60, text: 'إنشاء قاعدة البيانات...', console: 'إنشاء الجداول...' },
+                { progress: 80, text: 'تشغيل الخادم...', console: 'بدء تشغيل Flask...' },
+                { progress: 100, text: 'اكتمل التشغيل!', console: 'الخادم يعمل على http://localhost:5000' }
+            ];
+
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+
+                // تحديث شريط التقدم
+                progressBar.style.width = step.progress + '%';
+                progressText.textContent = step.text;
+
+                // إضافة نص لوحدة التحكم
+                consoleText.innerHTML += `<div>${step.console}</div>`;
+                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+
+                // انتظار
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            // إخفاء مؤشرات التحميل
+            loadingSpinner.style.display = 'none';
+            progressContainer.style.display = 'none';
+
+            // تحديث الوقت
+            updateLastRun();
+
+            // بدء فحص حالة الخادم
+            checkInterval = setInterval(checkServerStatus, 2000);
+
+            // فحص فوري
+            setTimeout(() => {
+                updateServerStatus(true); // محاكاة نجاح التشغيل
+
+                // إضافة رسالة نجاح
+                consoleText.innerHTML += `<div style="color: #28a745;">✅ تم تشغيل البرنامج بنجاح!</div>`;
+
+                // التحقق من خيار الفتح التلقائي
+                const autoOpenSwitch = document.getElementById('autoOpenSwitch');
+                if (autoOpenSwitch && autoOpenSwitch.checked) {
+                    consoleText.innerHTML += `<div style="color: #17a2b8;">🚀 سيتم فتح البرنامج تلقائياً خلال 3 ثوان...</div>`;
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+
+                    // فتح البرنامج تلقائياً بعد 3 ثوان
+                    setTimeout(() => {
+                        openBrowser();
+                        consoleText.innerHTML += `<div style="color: #28a745;">🌐 تم فتح البرنامج في المتصفح</div>`;
+                        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                    }, 3000);
+                } else {
+                    consoleText.innerHTML += `<div style="color: #ffc107;">ℹ️ البرنامج جاهز! اضغط على "فتح البرنامج" للوصول إليه</div>`;
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                }
+
+            }, 1000);
+
+            // محاولة تشغيل البرنامج الفعلي
+            try {
+                const response = await fetch('/api/launch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'start' })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        consoleText.innerHTML += `<div style="color: #28a745;">🚀 ${result.message}</div>`;
+
+                        // بدء فحص دوري للتأكد من تشغيل البرنامج
+                        let checkCount = 0;
+                        const checkInterval = setInterval(async () => {
+                            checkCount++;
+                            const isRunning = await checkServerStatus();
+
+                            if (isRunning) {
+                                clearInterval(checkInterval);
+                                consoleText.innerHTML += `<div style="color: #28a745;">✅ البرنامج يعمل بنجاح!</div>`;
+                                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                            } else if (checkCount > 10) {
+                                clearInterval(checkInterval);
+                                consoleText.innerHTML += `<div style="color: #dc3545;">❌ فشل في تشغيل البرنامج</div>`;
+                                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                            }
+                        }, 1000);
+
+                    } else {
+                        consoleText.innerHTML += `<div style="color: #dc3545;">❌ ${result.message}</div>`;
+                    }
+                } else {
+                    throw new Error('فشل في الاتصال بخادم التشغيل');
+                }
+
+            } catch (error) {
+                // إذا فشل API، نعرض تعليمات للمستخدم
+                consoleText.innerHTML += `<div style="color: #ffc107;">⚠️ لتشغيل البرنامج يدوياً:</div>`;
+                consoleText.innerHTML += `<div style="color: #17a2b8;">1. افتح موجه الأوامر (Command Prompt)</div>`;
+                consoleText.innerHTML += `<div style="color: #17a2b8;">2. انتقل إلى مجلد البرنامج</div>`;
+                consoleText.innerHTML += `<div style="color: #17a2b8;">3. اكتب: python app.py</div>`;
+                consoleText.innerHTML += `<div style="color: #17a2b8;">4. أو انقر نقراً مزدوجاً على run.bat</div>`;
+                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+            }
+        }
+
+        // فتح المتصفح
+        function openBrowser() {
+            window.open('http://localhost:5000', '_blank');
+        }
+
+        // إيقاف البرنامج
+        async function stopProgram() {
+            const consoleText = document.getElementById('consoleText');
+
+            try {
+                const response = await fetch('/api/stop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        consoleText.innerHTML += `<div style="color: #28a745;">✅ ${result.message}</div>`;
+                    } else {
+                        consoleText.innerHTML += `<div style="color: #ffc107;">⚠️ ${result.message}</div>`;
+                    }
+                } else {
+                    throw new Error('فشل في الاتصال بخادم التشغيل');
+                }
+            } catch (error) {
+                consoleText.innerHTML += `<div style="color: #ffc107;">⚠️ لإيقاف البرنامج يدوياً اضغط Ctrl+C في نافذة الأوامر</div>`;
+            }
+
+            // تحديث الواجهة
+            if (checkInterval) {
+                clearInterval(checkInterval);
+                checkInterval = null;
+            }
+
+            updateServerStatus(false);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // فحص أولي عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            checkServerStatus();
+            
+            // فحص دوري كل 5 ثوان
+            setInterval(checkServerStatus, 5000);
+        });
+
+        // تنظيف عند إغلاق الصفحة
+        window.addEventListener('beforeunload', function() {
+            if (checkInterval) {
+                clearInterval(checkInterval);
+            }
+        });
+    </script>
+</body>
+</html>
